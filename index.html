@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Entry Data SMKN 1 Purbalingga</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --accent-color: #f59e0b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-bg: #f3f4f6;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-color);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar.collapsed {
+            width: 70px;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h3 {
+            color: white;
+            margin: 0;
+            font-size: 1.2rem;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar.collapsed .sidebar-header h3 {
+            opacity: 0;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            padding-left: 30px;
+        }
+
+        .menu-item.active {
+            background-color: rgba(255,255,255,0.2);
+            color: white;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .menu-item i {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .sidebar.collapsed .menu-item span {
+            display: none;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .main-content.expanded {
+            margin-left: 70px;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .toggle-sidebar:hover {
+            transform: scale(1.1);
+        }
+
+        /* Cards */
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+            border-color: var(--secondary-color);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon.primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .stat-icon.success {
+            background: linear-gradient(135deg, #10b981, #34d399);
+            color: white;
+        }
+
+        .stat-icon.warning {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: white;
+        }
+
+        .stat-icon.danger {
+            background: linear-gradient(135deg, #ef4444, #f87171);
+            color: white;
+        }
+
+        /* Forms */
+        .form-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            padding: 12px 15px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background-color: var(--light-bg);
+            border: none;
+            font-weight: 600;
+            color: var(--dark-color);
+            padding: 15px;
+        }
+
+        .table tbody tr {
+            transition: background-color 0.3s;
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stat-card {
+                margin-bottom: 20px;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 0.3rem;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+
+        .custom-toast {
+            min-width: 300px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-graduation-cap"></i> SMKN 1 Purbalingga</h3>
+        </div>
+        <div class="sidebar-menu">
+            <a href="#" class="menu-item active" data-page="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="menu-item" data-page="entry">
+                <i class="fas fa-user-plus"></i>
+                <span>Entry Data Siswa</span>
+            </a>
+            <a href="#" class="menu-item" data-page="data">
+                <i class="fas fa-table"></i>
+                <span>Data Siswa</span>
+            </a>
+            <a href="#" class="menu-item" data-page="reports">
+                <i class="fas fa-chart-bar"></i>
+                <span>Laporan</span>
+            </a>
+            <a href="#" class="menu-item" data-page="settings">
+                <i class="fas fa-cog"></i>
+                <span>Pengaturan</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <button class="toggle-sidebar" id="toggleSidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="d-flex align-items-center">
+                <i class="fas fa-user-circle fa-2x text-primary me-3"></i>
+                <div>
+                    <h6 class="mb-0">Admin</h6>
+                    <small class="text-muted">Administrator</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="page-content">
+            <h2 class="mb-4 fade-in">Dashboard</h2>
+            
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card fade-in">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3 class="mb-1" id="totalSiswa">0</h3>
+                        <p class="text-muted mb-0">Total Siswa</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card fade-in">
+                        <div class="stat-icon success">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <h3 class="mb-1" id="siswaAktif">0</h3>
+                        <p class="text-muted mb-0">Siswa Aktif</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card fade-in">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-school"></i>
+                        </div>
+                        <h3 class="mb-1" id="totalKelas">0</h3>
+                        <p class="text-muted mb-0">Total Kelas</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card fade-in">
+                        <div class="stat-icon danger">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <h3 class="mb-1" id="siswaBaru">0</h3>
+                        <p class="text-muted mb-0">Siswa Baru</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-section fade-in">
+                        <h5 class="mb-3">Grafik Pendaftaran Siswa</h5>
+                        <canvas id="pendaftaranChart" height="100"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-section fade-in">
+                        <h5 class="mb-3">Distribusi Jurusan</h5>
+                        <canvas id="jurusanChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Entry Data Page -->
+        <div id="entryPage" class="page-content" style="display: none;">
+            <h2 class="mb-4 fade-in">Entry Data Siswa</h2>
+            
+            <div class="form-section fade-in">
+                <form id="siswaForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">NISN <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nisn" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">NIS <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nis" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="namaLengkap" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Jenis Kelamin <span class="text-danger">*</span></label>
+                                <select class="form-select" id="jenisKelamin" required>
+                                    <option value="">Pilih...</option>
+                                    <option value="L">Laki-laki</option>
+                                    <option value="P">Perempuan</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Tempat Lahir <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="tempatLahir" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Tanggal Lahir <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="tanggalLahir" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Jurusan <span class="text-danger">*</span></label>
+                                <select class="form-select" id="jurusan" required>
+                                    <option value="">Pilih Jurusan...</option>
+                                    <option value="TKJ">Teknik Komputer Jaringan</option>
+                                    <option value="RPL">Rekayasa Perangkat Lunak</option>
+                                    <option value="MM">Multimedia</option>
+                                    <option value="AK">Akuntansi</option>
+                                    <option value="OTKP">Otomatisasi Tata Kelola Perkantoran</option>
+                                    <option value="TB">Tata Boga</option>
+                                    <option value="TBSM">Teknik Bisnis Sepeda Motor</option>
+                                    <option value="DKV">Desain Komunikasi Visual</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Kelas <span class="text-danger">*</span></label>
+                                <select class="form-select" id="kelas" required>
+                                    <option value="">Pilih Kelas...</option>
+                                    <option value="X">X</option>
+                                    <option value="XI">XI</option>
+                                    <option value="XII">XII</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Alamat Lengkap <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="alamat" rows="3" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Orang Tua/Wali <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="namaOrtu" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">No. Telepon Orang Tua/Wali</label>
+                                <input type="tel" class="form-control" id="noTelpOrtu">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">No. Telepon Siswa</label>
+                                <input type="tel" class="form-control" id="noTelpSiswa">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="status">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Non-Aktif">Non-Aktif</option>
+                            <option value="Lulus">Lulus</option>
+                            <option value="Pindah">Pindah</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Simpan Data
+                        </button>
+                        <button type="reset" class="btn btn-secondary">
+                            <i class="fas fa-redo me-2"></i>Reset Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Data Siswa Page -->
+        <div id="dataPage" class="page-content" style="display: none;">
+            <h2 class="mb-4 fade-in">Data Siswa</h2>
+            
+            <div class="table-container fade-in">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex gap-2">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Cari siswa..." style="width: 300px;">
+                        <select class="form-select" id="filterJurusan" style="width: 200px;">
+                            <option value="">Semua Jurusan</option>
+                            <option value="TKJ">Teknik Komputer Jaringan</option>
+                            <option value="RPL">Rekayasa Perangkat Lunak</option>
+                            <option value="MM">Multimedia</option>
+                            <option value="AK">Akuntansi</option>
+                            <option value="OTKP">Otomatisasi Tata Kelola Perkantoran</option>
+                            <option value="TB">Tata Boga</option>
+                            <option value="TBSM">Teknik Bisnis Sepeda Motor</option>
+                            <option value="DKV">Desain Komunikasi Visual</option>
+                        </select>
+                        <select class="form-select" id="filterKelas" style="width: 150px;">
+                            <option value="">Semua Kelas</option>
+                            <option value="X">X</option>
+                            <option value="XI">XI</option>
+                            <option value="XII">XII</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button class="btn btn-success" onclick="exportData()">
+                            <i class="fas fa-file-excel me-2"></i>Export Excel
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>NISN</th>
+                                <th>Nama Lengkap</th>
+                                <th>Jurusan</th>
+                                <th>Kelas</th>
+                                <th>Jenis Kelamin</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <nav aria-label="Page navigation" class="mt-3">
+                    <ul class="pagination justify-content-center" id="pagination">
+                        <!-- Pagination akan diisi oleh JavaScript -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div id="reportsPage" class="page-content" style="display: none;">
+            <h2 class="mb-4 fade-in">Laporan</h2>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-section fade-in">
+                        <h5 class="mb-3">Statistik per Jurusan</h5>
+                        <canvas id="jurusanReportChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-section fade-in">
+                        <h5 class="mb-3">Statistik per Kelas</h5>
+                        <canvas id="kelasReportChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="form-section fade-in">
+                        <h5 class="mb-3">Tren Pendaftaran</h5>
+                        <canvas id="trendChart" height="100"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settingsPage" class="page-content" style="display: none;">
+            <h2 class="mb-4 fade-in">Pengaturan</h2>
+            
+            <div class="form-section fade-in">
+                <h5 class="mb-3">Informasi Sekolah</h5>
+                <form>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Sekolah</label>
+                                <input type="text" class="form-control" value="SMKN 1 Purbalingga" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">NPSN</label>
+                                <input type="text" class="form-control" value="20332675" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Alamat</label>
+                                <input type="text" class="form-control" value="Jl. Jend. Sudirman No. 45, Purbalingga" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Telepon</label>
+                                <input type="text" class="form-control" value="(0281) 891021" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="form-section fade-in mt-4">
+                <h5 class="mb-3">Backup & Restore</h5>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" onclick="backupData()">
+                        <i class="fas fa-download me-2"></i>Backup Data
+                    </button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('restoreFile').click()">
+                        <i class="fas fa-upload me-2"></i>Restore Data
+                    </button>
+                    <input type="file" id="restoreFile" style="display: none;" accept=".json" onchange="restoreData(event)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="spinner-overlay" id="loadingOverlay">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Global Variables
+        let siswaData = JSON.parse(localStorage.getItem('siswaData')) || [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let filteredData = [...siswaData];
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            updateDashboardStats();
+            initializeCharts();
+            displayData();
+        });
+
+        // Initialize App
+        function initializeApp() {
+            // Toggle Sidebar
+            document.getElementById('toggleSidebar').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('collapsed');
+                document.getElementById('mainContent').classList.toggle('expanded');
+            });
+
+            // Menu Navigation
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                    
+                    // Update active menu
+                    document.querySelectorAll('.menu-item').forEach(mi => mi.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Form Submission
+            document.getElementById('siswaForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveSiswaData();
+            });
+
+            // Search and Filter
+            document.getElementById('searchInput').addEventListener('input', filterData);
+            document.getElementById('filterJurusan').addEventListener('change', filterData);
+            document.getElementById('filterKelas').addEventListener('change', filterData);
+        }
+
+        // Show Page
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            // Show selected page
+            document.getElementById(pageName + 'Page').style.display = 'block';
+            
+            // Update charts if on reports page
+            if (pageName === 'reports') {
+                updateReportCharts();
+            }
+        }
+
+        // Save Siswa Data
+        function saveSiswaData() {
+            const formData = {
+                id: Date.now(),
+                nisn: document.getElementById('nisn').value,
+                nis: document.getElementById('nis').value,
+                namaLengkap: document.getElementById('namaLengkap').value,
+                jenisKelamin: document.getElementById('jenisKelamin').value,
+                tempatLahir: document.getElementById('tempatLahir').value,
+                tanggalLahir: document.getElementById('tanggalLahir').value,
+                jurusan: document.getElementById('jurusan').value,
+                kelas: document.getElementById('kelas').value,
+                alamat: document.getElementById('alamat').value,
+                namaOrtu: document.getElementById('namaOrtu').value,
+                noTelpOrtu: document.getElementById('noTelpOrtu').value,
+                email: document.getElementById('email').value,
+                noTelpSiswa: document.getElementById('noTelpSiswa').value,
+                status: document.getElementById('status').value,
+                tanggalDaftar: new Date().toISOString().split('T')[0]
+            };
+
+            // Check if NISN already exists
+            const existingIndex = siswaData.findIndex(s => s.nisn === formData.nisn);
+            if (existingIndex !== -1) {
+                showToast('NISN sudah terdaftar!', 'warning');
+                return;
+            }
+
+            siswaData.push(formData);
+            localStorage.setItem('siswaData', JSON.stringify(siswaData));
+            
+            showToast('Data siswa berhasil disimpan!', 'success');
+            document.getElementById('siswaForm').reset();
+            updateDashboardStats();
+            displayData();
+        }
+
+        // Display Data in Table
+        function displayData() {
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = '';
+            
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageData = filteredData.slice(startIndex, endIndex);
+            
+            pageData.forEach((siswa, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${startIndex + index + 1}</td>
+                    <td>${siswa.nisn}</td>
+                    <td>${siswa.namaLengkap}</td>
+                    <td>${siswa.jurusan}</td>
+                    <td>${siswa.kelas}</td>
+                    <td>${siswa.jenisKelamin === 'L' ? 'Laki-laki' : 'Perempuan'}</td>
+                    <td><span class="badge bg-${getStatusBadge(siswa.status)}">${siswa.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="editSiswa(${siswa.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSiswa(${siswa.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            updatePagination();
+        }
+
+        // Get Status Badge Color
+        function getStatusBadge(status) {
+            switch(status) {
+                case 'Aktif': return 'success';
+                case 'Non-Aktif': return 'secondary';
+                case 'Lulus': return 'primary';
+                case 'Pindah': return 'warning';
+                default: return 'secondary';
+            }
+        }
+
+        // Filter Data
+        function filterData() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const jurusanFilter = document.getElementById('filterJurusan').value;
+            const kelasFilter = document.getElementById('filterKelas').value;
+            
+            filteredData = siswaData.filter(siswa => {
+                const matchSearch = siswa.namaLengkap.toLowerCase().includes(searchTerm) ||
+                                  siswa.nisn.includes(searchTerm) ||
+                                  siswa.nis.includes(searchTerm);
+                const matchJurusan = !jurusanFilter || siswa.jurusan === jurusanFilter;
+                const matchKelas = !kelasFilter || siswa.kelas === kelasFilter;
+                
+                return matchSearch && matchJurusan && matchKelas;
+            });
+            
+            currentPage = 1;
+            displayData();
+        }
+
+        // Update Pagination
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            
+            // Previous button
+            const prevLi = document.createElement('li');
+            prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prevLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Previous</a>`;
+            pagination.appendChild(prevLi);
+            
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                const li = document.createElement('li');
+                li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                li.innerHTML = `<a class="page-link" href="#" onclick="changePage(${i})">${i}</a>`;
+                pagination.appendChild(li);
+            }
+            
+            // Next button
+            const nextLi = document.createElement('li');
+            nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+            nextLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Next</a>`;
+            pagination.appendChild(nextLi);
+        }
+
+        // Change Page
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                displayData();
+            }
+        }
+
+        // Delete Siswa
+        function deleteSiswa(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data ini?')) {
+                siswaData = siswaData.filter(s => s.id !== id);
+                localStorage.setItem('siswaData', JSON.stringify(siswaData));
+                showToast('Data berhasil dihapus!', 'success');
+                updateDashboardStats();
+                displayData();
+            }
+        }
+
+        // Edit Siswa (Placeholder)
+        function editSiswa(id) {
+            showToast('Fitur edit akan segera tersedia', 'info');
+        }
+
+        // Update Dashboard Statistics
+        function updateDashboardStats() {
+            const totalSiswa = siswaData.length;
+            const siswaAktif = siswaData.filter(s => s.status === 'Aktif').length;
+            const totalKelas = new Set(siswaData.map(s => s.kelas)).size;
+            const siswaBaru = siswaData.filter(s => {
+                const daftarDate = new Date(s.tanggalDaftar);
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                return daftarDate >= thirtyDaysAgo;
+            }).length;
+            
+            document.getElementById('totalSiswa').textContent = totalSiswa;
+            document.getElementById('siswaAktif').textContent = siswaAktif;
+            document.getElementById('totalKelas').textContent = totalKelas;
+            document.getElementById('siswaBaru').textContent = siswaBaru;
+        }
+
+        // Initialize Charts
+        function initializeCharts() {
+            // Pendaftaran Chart
+            const pendaftaranCtx = document.getElementById('pendaftaranChart').getContext('2d');
+            new Chart(pendaftaranCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                    datasets: [{
+                        label: 'Jumlah Pendaftar',
+                        data: [12, 19, 15, 25, 22, 30],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Jurusan Chart
+            const jurusanCtx = document.getElementById('jurusanChart').getContext('2d');
+            new Chart(jurusanCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['TKJ', 'RPL', 'MM', 'AK', 'OTKP'],
+                    datasets: [{
+                        data: [30, 25, 20, 15, 10],
+                        backgroundColor: [
+                            '#3b82f6',
+                            '#10b981',
+                            '#f59e0b',
+                            '#ef4444',
+                            '#8b5cf6'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Update Report Charts
+        function updateReportCharts() {
+            // Jurusan Report Chart
+            const jurusanCounts = {};
+            siswaData.forEach(siswa => {
+                jurusanCounts[siswa.jurusan] = (jurusanCounts[siswa.jurusan] || 0) + 1;
+            });
+
+            const jurusanReportCtx = document.getElementById('jurusanReportChart').getContext('2d');
+            new Chart(jurusanReportCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(jurusanCounts),
+                    datasets: [{
+                        label: 'Jumlah Siswa',
+                        data: Object.values(jurusanCounts),
+                        backgroundColor: '#3b82f6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Kelas Report Chart
+            const kelasCounts = {};
+            siswaData.forEach(siswa => {
+                kelasCounts[siswa.kelas] = (kelasCounts[siswa.kelas] || 0) + 1;
+            });
+
+            const kelasReportCtx = document.getElementById('kelasReportChart').getContext('2d');
+            new Chart(kelasReportCtx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(kelasCounts),
+                    datasets: [{
+                        data: Object.values(kelasCounts),
+                        backgroundColor: ['#3b82f6', '#10b981', '#f59e0b']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Trend Chart
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                    datasets: [{
+                        label: 'Pendaftar Baru',
+                        data: [10, 15, 12, 20, 18, 25],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Siswa Aktif',
+                        data: [100, 105, 110, 125, 130, 145],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Export Data to Excel
+        function exportData() {
+            let csv = 'NISN,NIS,Nama Lengkap,Jurusan,Kelas,Jenis Kelamin,Status\n';
+            
+            filteredData.forEach(siswa => {
+                csv += `${siswa.nisn},${siswa.nis},${siswa.namaLengkap},${siswa.jurusan},${siswa.kelas},${siswa.jenisKelamin},${siswa.status}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `data_siswa_smkn1purbalingga_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            showToast('Data berhasil diexport!', 'success');
+        }
+
+        // Backup Data
+        function backupData() {
+            const dataStr = JSON.stringify(siswaData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `backup_data_siswa_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showToast('Backup berhasil dibuat!', 'success');
+        }
+
+        // Restore Data
+        function restoreData(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (Array.isArray(data)) {
+                            siswaData = data;
+                            localStorage.setItem('siswaData', JSON.stringify(siswaData));
+                            updateDashboardStats();
+                            displayData();
+                            showToast('Data berhasil direstore!', 'success');
+                        } else {
+                            showToast('Format file tidak valid!', 'danger');
+                        }
+                    } catch (error) {
+                        showToast('Gagal membaca file!', 'danger');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // Show Toast Notification
+        function showToast(message, type = 'info') {
+            const toastContainer = document.querySelector('.toast-container');
+            const toastId = 'toast-' + Date.now();
+            
+            const toastHtml = `
+                <div id="${toastId}" class="toast custom-toast align-items-center text-white bg-${type} border-0" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+            
+            toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+            
+            const toastElement = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+            
+            toastElement.addEventListener('hidden.bs.toast', () => {
+                toastElement.remove();
+            });
+        }
+
+        // Add sample data if empty
+        if (siswaData.length === 0) {
+            const sampleData = [
+                {
+                    id: 1,
+                    nisn: "0051234567",
+                    nis: "2023001",
+                    namaLengkap: "Ahmad Rizki Pratama",
+                    jenisKelamin: "L",
+                    tempatLahir: "Purbalingga",
+                    tanggalLahir: "2005-03-15",
+                    jurusan: "RPL",
+                    kelas: "XII",
+                    alamat: "Jl. Merdeka No. 123, Purbalingga",
+                    namaOrtu: "Budi Santoso",
+                    noTelpOrtu: "081234567890",
+                    email: "ahmad@email.com",
+                    noTelpSiswa: "081234567891",
+                    status: "Aktif",
+                    tanggalDaftar: "2023-01-15"
+                },
+                {
+                    id: 2,
+                    nisn: "0051234568",
+                    nis: "2023002",
+                    namaLengkap: "Siti Nurhaliza",
+                    jenisKelamin: "P",
+                    tempatLahir: "Banjarnegara",
+                    tanggalLahir: "2005-07-20",
+                    jurusan: "AK",
+                    kelas: "XI",
+                    alamat: "Jl. Pemuda No. 45, Purbalingga",
+                    namaOrtu: "Wahyuni",
+                    noTelpOrtu: "081234567892",
+                    email: "siti@email.com",
+                    noTelpSiswa: "081234567893",
+                    status: "Aktif",
+                    tanggalDaftar: "2023-01-16"
+                },
+                {
+                    id: 3,
+                    nisn: "0051234569",
+                    nis: "2023003",
+                    namaLengkap: "Budi Cahyono",
+                    jenisKelamin: "L",
+                    tempatLahir: "Purbalingga",
+                    tanggalLahir: "2006-01-10",
+                    jurusan: "TKJ",
+                    kelas: "X",
+                    alamat: "Jl. Gatot Subroto No. 67, Purbalingga",
+                    namaOrtu: "Sugeng Riyadi",
+                    noTelpOrtu: "081234567894",
+                    email: "budi@email.com",
+                    noTelpSiswa: "081234567895",
+                    status: "Aktif",
+                    tanggalDaftar: "2023-06-01"
+                }
+            ];
+            
+            siswaData = sampleData;
+            localStorage.setItem('siswaData', JSON.stringify(siswaData));
+            updateDashboardStats();
+            displayData();
+        }
+    </script>
+</body>
+</html>
